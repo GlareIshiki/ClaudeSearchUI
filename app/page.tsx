@@ -69,7 +69,7 @@ export default function Home() {
   // データ未読み込み時
   if (!data) {
     return (
-      <main className="min-h-screen flex items-center justify-center p-8">
+      <main className="min-h-screen flex items-center justify-center p-8 bg-[#f5f5f5]">
         <div className="max-w-xl w-full">
           <h1 className="text-3xl font-bold text-center text-gray-900 mb-2">
             Claude Search
@@ -98,26 +98,30 @@ export default function Home() {
   // データ読み込み済み
   return (
     <main className="h-screen flex flex-col">
-      {/* ヘッダー */}
-      <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <h1 className="text-xl font-bold text-gray-900">Claude Search</h1>
-          <div className="text-sm text-gray-500">
+      {/* メニューバー風ヘッダー */}
+      <header className="bg-[#fafafa] border-b border-[#e0e0e0] text-[13px]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center">
+            <button className="px-3 py-2 hover:bg-[#e8e8e8] transition-colors">
+              ファイル
+            </button>
+            <button
+              onClick={handleReset}
+              className="px-3 py-2 hover:bg-[#e8e8e8] transition-colors"
+            >
+              JSONインポート
+            </button>
+          </div>
+          <div className="px-3 py-2 text-[12px] text-gray-500">
             {data.stats.totalConversations}件の会話 / {data.stats.totalMessages}件のメッセージ
           </div>
         </div>
-        <button
-          onClick={handleReset}
-          className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
-        >
-          ファイルを変更
-        </button>
       </header>
 
       {/* メインコンテンツ */}
       <div className="flex-1 flex overflow-hidden">
-        {/* 左: 検索パネル */}
-        <div className="w-80 flex-shrink-0">
+        {/* 左: 検索パネル（350px固定、GUI版と同じ） */}
+        <div className="w-[350px] min-w-[250px] flex-shrink-0">
           <SearchPanel
             conversations={data.conversations}
             selectedConversation={selectedConversation}
@@ -127,8 +131,11 @@ export default function Home() {
           />
         </div>
 
+        {/* スプリッター */}
+        <div className="w-1 bg-[#e0e0e0] cursor-col-resize" />
+
         {/* 右: 会話ビュー */}
-        <div className="flex-1 bg-gray-50">
+        <div className="flex-1 min-w-[300px]">
           <ConversationView
             conversation={selectedConversation}
             isFavorite={selectedConversation ? favorites.has(selectedConversation.uuid) : false}
@@ -140,6 +147,15 @@ export default function Home() {
           />
         </div>
       </div>
+
+      {/* ステータスバー */}
+      <footer className="bg-[#f5f5f5] border-t border-[#e0e0e0] px-3 py-1.5">
+        <span className="text-[12px] text-gray-600">
+          {selectedConversation
+            ? `選択中: ${selectedConversation.name}`
+            : "会話を選択してください"}
+        </span>
+      </footer>
     </main>
   );
 }

@@ -67,48 +67,50 @@ export default function SearchPanel({
   };
 
   return (
-    <div className="h-full flex flex-col bg-white border-r border-gray-200">
-      {/* タブ */}
-      <div className="flex border-b border-gray-200">
-        <button
-          onClick={() => {
-            setShowFavorites(false);
-            setCurrentPage(1);
-          }}
-          className={`flex-1 py-3 text-sm font-medium transition-colors ${
-            !showFavorites
-              ? "text-blue-600 border-b-2 border-blue-600"
-              : "text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          全会話
-        </button>
-        <button
-          onClick={() => {
-            setShowFavorites(true);
-            setCurrentPage(1);
-          }}
-          className={`flex-1 py-3 text-sm font-medium transition-colors ${
-            showFavorites
-              ? "text-blue-600 border-b-2 border-blue-600"
-              : "text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          ★ お気に入り ({favorites.size})
-        </button>
+    <div className="h-full flex flex-col bg-white border-r border-[#e0e0e0]">
+      {/* セグメントコントロール（タブ） */}
+      <div className="m-2 p-0.5 bg-[#f0f0f0] rounded-md border border-[#dcdcdc]">
+        <div className="grid grid-cols-2">
+          <button
+            onClick={() => {
+              setShowFavorites(false);
+              setCurrentPage(1);
+            }}
+            className={`py-1.5 px-3 text-[12.5px] rounded-[5px] transition-all ${
+              !showFavorites
+                ? "bg-white text-[#333] font-semibold shadow-sm"
+                : "text-[#888] hover:bg-[#e8e8e8]"
+            }`}
+          >
+            全会話
+          </button>
+          <button
+            onClick={() => {
+              setShowFavorites(true);
+              setCurrentPage(1);
+            }}
+            className={`py-1.5 px-3 text-[12.5px] rounded-[5px] transition-all ${
+              showFavorites
+                ? "bg-white text-[#333] font-semibold shadow-sm"
+                : "text-[#888] hover:bg-[#e8e8e8]"
+            }`}
+          >
+            ★ お気に入り
+          </button>
+        </div>
       </div>
 
       {/* 検索ボックス */}
-      <div className="p-3 border-b border-gray-200">
+      <div className="px-2 pb-1">
         <input
           type="text"
           value={keyword}
           onChange={(e) => handleKeywordChange(e.target.value)}
           placeholder="キーワードで検索..."
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-2 py-1.5 border border-gray-300 rounded text-[14px] bg-white focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
         />
-        <div className="mt-2 text-xs text-gray-500">
-          {filtered.length}件の会話
+        <div className="mt-1 text-[12px] text-gray-500 text-right">
+          {filtered.length}件
         </div>
       </div>
 
@@ -118,27 +120,27 @@ export default function SearchPanel({
           <div
             key={conv.uuid}
             onClick={() => onSelect(conv)}
-            className={`p-3 border-b border-gray-100 cursor-pointer transition-colors ${
+            className={`px-2.5 py-2 border-b border-[#e0e0e0] cursor-pointer transition-colors ${
               selectedConversation?.uuid === conv.uuid
-                ? "bg-blue-50"
-                : "hover:bg-gray-50"
+                ? "bg-[#e3f2fd]"
+                : "hover:bg-[#f5f5f5]"
             }`}
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1">
                   {favorites.has(conv.uuid) && (
-                    <span className="text-yellow-500">★</span>
+                    <span className="text-[#ffb800] text-[13px]">★</span>
                   )}
-                  <span className="font-medium text-sm text-gray-900 truncate">
+                  <span className="font-semibold text-[13px] text-gray-900 truncate">
                     {conv.name}
                   </span>
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-[11px] text-gray-500 mt-0.5">
                   {formatDate(conv.updatedAt || conv.createdAt)} | {conv.messageCount}msg
                 </div>
                 {conv.preview && (
-                  <p className="text-xs text-gray-600 mt-1 line-clamp-2">
+                  <p className="text-[11px] text-[#666] mt-0.5 line-clamp-2">
                     {conv.preview}
                   </p>
                 )}
@@ -148,36 +150,37 @@ export default function SearchPanel({
                   e.stopPropagation();
                   onToggleFavorite(conv.uuid);
                 }}
-                className="text-lg hover:scale-110 transition-transform"
+                className="text-[16px] hover:scale-110 transition-transform"
                 title={favorites.has(conv.uuid) ? "お気に入り解除" : "お気に入り追加"}
               >
-                {favorites.has(conv.uuid) ? "★" : "☆"}
+                <span className={favorites.has(conv.uuid) ? "text-[#ffb800]" : "text-[#ccc]"}>
+                  {favorites.has(conv.uuid) ? "★" : "☆"}
+                </span>
               </button>
             </div>
           </div>
         ))}
       </div>
 
-      {/* ページネーション */}
+      {/* ページネーション（Google風） */}
       {totalPages > 1 && (
-        <div className="p-3 border-t border-gray-200 flex justify-center gap-1">
-          <button
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            disabled={currentPage === 1}
-            className="px-3 py-1 text-sm rounded hover:bg-gray-100 disabled:opacity-50"
-          >
-            ←
-          </button>
-          <span className="px-3 py-1 text-sm">
-            {currentPage} / {totalPages}
-          </span>
-          <button
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-            disabled={currentPage === totalPages}
-            className="px-3 py-1 text-sm rounded hover:bg-gray-100 disabled:opacity-50"
-          >
-            →
-          </button>
+        <div className="py-2 px-4 border-t border-[#e0e0e0] flex justify-center items-center gap-1">
+          {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => {
+            const page = i + 1;
+            return (
+              <button
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`min-w-[28px] h-[28px] text-[12px] rounded transition-colors ${
+                  currentPage === page
+                    ? "bg-[#4285f4] text-white font-bold"
+                    : "text-[#4285f4] hover:bg-[#f0f0f0]"
+                }`}
+              >
+                {page}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
